@@ -12,7 +12,7 @@ const DEFAULT_SETTINGS = {
     trackPriceChanges: false,
     trackReviewChanges: false,
     fallbackScrapeEnabled: true,
-    maxResultsPerSource: 20,
+    maxResultsPerSource: 100,
     locales: ['com'],
     ignorePreorders: true,
     maxBookAgeDays: 180
