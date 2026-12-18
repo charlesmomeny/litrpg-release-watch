@@ -6,7 +6,7 @@ export class AmazonParser {
     /**
      * Parse Amazon series page HTML
      */
-    static parse(html, maxResults = 20) {
+    static parse(html, maxResults = 100) {
         try {
             const parser = new DOMParser();
             const doc = parser.parseFromString(html, 'text/html');

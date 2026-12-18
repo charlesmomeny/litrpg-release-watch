@@ -6,7 +6,7 @@ export class AudibleParser {
     /**
      * Parse Audible search results HTML
      */
-    static parse(html, maxResults = 20) {
+    static parse(html, maxResults = 100) {
         try {
             const parser = new DOMParser();
             const doc = parser.parseFromString(html, 'text/html');

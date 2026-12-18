@@ -312,7 +312,9 @@ export class Scraper {
                             // Extract release date (e.g., "Release date: 03-03-26")
                             let releaseDateRaw = null;
                             const containerText = container.textContent || '';
-                            const dateMatch = containerText.match(/Release date:\s*([^\n]+)/i);
+                            // Stop before the next field ("Language:", "Regular price:", "Pre-order", ...) - search rows
+                            // have no line break after the date, so a greedy [^\n]+ swallowed the rest.
+                            const dateMatch = containerText.match(/Release date:\s*(.+?)(?=\s+(?:Language|Length|Regular|Member|Not rated|In Wish|Play|Pre-order|Buy|Add to)\b|\n|$)/i);
                             if (dateMatch) {
                                 releaseDateRaw = dateMatch[1].trim();
                             }
@@ -370,7 +372,7 @@ export class Scraper {
                         return { items };
                     }
                 },
-                args: [source, settings.maxResultsPerSource || 20]
+                args: [source, settings.maxResultsPerSource || 100]
             });
             const result = results[0]?.result;
             // Close tab
