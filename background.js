@@ -217,11 +217,14 @@ async function checkSource(series, source, url, settings) {
         // e.g. Primal Hunter #15, never triggered an alert).
         if (!parseResult.items || parseResult.items.length === 0) {
             console.warn(`${series.title}: Scrape returned 0 items with no error - skipping snapshot update to avoid corrupting baseline`);
+            const zeroItemsMessage = 'Scrape returned 0 items (no explicit error) - possible bot block, layout change, or slow page render. Snapshot was not updated.';
             await StorageManager.addErrorLog({
                 seriesId: series.id,
                 source,
-                message: 'Scrape returned 0 items (no explicit error) - possible bot block, layout change, or slow page render. Snapshot was not updated.'
+                message: zeroItemsMessage
             });
+            // Alert the user (rate-limited to once per series/source per 24h, same as other scrape errors)
+            await NotificationManager.showErrorNotification(series.title, zeroItemsMessage, series.id, source);
             return {
                 seriesId: series.id,
                 source,
