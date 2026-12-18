@@ -185,6 +185,19 @@ export class Scraper {
                             if (text)
                                 return text;
                         }
+                        // Current markup: "The Wandering Inn Series, Book 1: Parts 1 and 2" in an <h4>
+                        const h4 = container.querySelector('h4')?.textContent?.trim();
+                        if (h4 && /series,?\s*book/i.test(h4))
+                            return h4;
+                        return null;
+                    }
+                    // Current markup keeps author/date/narrator in an embedded JSON <script>
+                    function extractJsonField(container, pattern) {
+                        for (const script of Array.from(container.querySelectorAll('script'))) {
+                            const match = script.textContent.match(pattern);
+                            if (match)
+                                return match;
+                        }
                         return null;
                     }
                     // Extract author
@@ -211,6 +224,12 @@ export class Scraper {
                                     return text;
                                 }
                             }
+                        }
+                        const authorsJson = extractJsonField(container, /"authors":\[([^\]]*)\]/);
+                        if (authorsJson) {
+                            const names = Array.from(authorsJson[1].matchAll(/"name":"([^"]+)"/g)).map(m => m[1].trim());
+                            if (names.length > 0)
+                                return names.join(', ');
                         }
                         return null;
                     }
@@ -252,6 +271,8 @@ export class Scraper {
                             () => document.querySelectorAll('.productListItem'),
                             () => document.querySelectorAll('li[data-asin]'),
                             () => document.querySelectorAll('.center-column li.bc-list-item'),
+                            // Current series-page markup (Audible custom element, late 2026)
+                            () => document.querySelectorAll('adbl-product-row'),
                             () => document.querySelectorAll('li[class*="product"]'),
                         ];
                         for (const strategy of strategies) {
@@ -273,7 +294,8 @@ export class Scraper {
                         for (let i = 0; i < Math.min(containers.length, maxResults); i++) {
                             const container = containers[i];
                             // Extract title and URL
-                            const titleEl = container.querySelector('h3 a, .bc-heading a, h3.bc-heading a');
+                            const titleEl = container.querySelector('h3 a, .bc-heading a, h3.bc-heading a')
+                                || Array.from(container.querySelectorAll('a[href*="/pd/"]')).find(a => a.textContent.trim());
                             const title = titleEl?.textContent?.trim();
                             const url = titleEl?.href;
                             if (!title || !url)
@@ -293,6 +315,10 @@ export class Scraper {
                             const dateMatch = containerText.match(/Release date:\s*([^\n]+)/i);
                             if (dateMatch) {
                                 releaseDateRaw = dateMatch[1].trim();
+                            }
+                            else {
+                                // Current markup: "releaseDate":"09-10-19" in the embedded JSON
+                                releaseDateRaw = extractJsonField(container, /"releaseDate":"([^"]+)"/)?.[1] || null;
                             }
                             // Extract availability from buttons
                             let availability = 'unknown';
